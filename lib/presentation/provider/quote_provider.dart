@@ -19,10 +19,13 @@ class QuoteProvider extends ChangeNotifier {
   String? _errorMessage;
 
   QuoteProvider({required this.getQuotes});
+
   QuoteProviderStatus get status => _status;
   List<Quote> get quotes => _quotes;
   int get currentIndex => _currentIndex;
   String? get errorMessage => _errorMessage;
+
+  bool get isLoading => _status == QuoteProviderStatus.loading;
 
   Quote? get currentQuote =>
       _quotes.isNotEmpty && _currentIndex < _quotes.length
