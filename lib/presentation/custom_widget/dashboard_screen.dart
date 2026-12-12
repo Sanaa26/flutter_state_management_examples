@@ -21,6 +21,14 @@ class DashboardScreen extends StatelessWidget {
         route: AppRoutes.setState,
       ),
       _OptionItem(
+        title: 'InheritedWidget - Quotes',
+        subtitle: 'Flutter core widget for passing state down the widget tree',
+        badge: 'Core Widget',
+        icon: Icons.account_tree_outlined,
+        color: Colors.amber.shade800,
+        route: AppRoutes.inheritedWidget,
+      ),
+      _OptionItem(
         title: 'BLoC - Quotes',
         subtitle: 'Event-driven state management with Streams & Events',
         badge: 'BLoC Pattern',
