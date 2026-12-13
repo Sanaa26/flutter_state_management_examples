@@ -29,6 +29,14 @@ class DashboardScreen extends StatelessWidget {
         route: AppRoutes.inheritedWidget,
       ),
       _OptionItem(
+        title: 'Mixin - Quotes Example',
+        subtitle: 'Code reuse across multiple classes using Dart mixins',
+        badge: 'Dart Feature',
+        icon: Icons.extension_rounded,
+        color: Colors.purple.shade700,
+        route: AppRoutes.mixin,
+      ),
+      _OptionItem(
         title: 'BLoC - Quotes',
         subtitle: 'Event-driven state management with Streams & Events',
         badge: 'BLoC Pattern',

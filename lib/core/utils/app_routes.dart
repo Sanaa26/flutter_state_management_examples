@@ -6,6 +6,7 @@ import '../../presentation/custom_widget/dashboard_screen.dart';
 import '../../presentation/getx/quotes_page.dart';
 import '../../presentation/inherited_widget/quotes_page.dart';
 import '../../presentation/isolate/isolate_in_flutter.dart';
+import '../../presentation/mixin/quotes_page_mixin.dart';
 import '../../presentation/provider/quotes_page.dart';
 import '../../presentation/riverpod/quotes_page.dart';
 import '../../presentation/set_state/quotes_page_state.dart';
@@ -19,6 +20,7 @@ class AppRoutes {
   static const String cubit = '/cubit';
   static const String riverpod = '/riverpod';
   static const String getx = '/getx';
+  static const String mixin = '/mixin';
   static const String isolateInFlutter = '/isolateInFlutter';
 
   static Map<String, WidgetBuilder> getRoutes() {
@@ -31,6 +33,7 @@ class AppRoutes {
       cubit: (context) => const CubitQuotesPage(),
       riverpod: (context) => const RiverpodQuotesPage(),
       getx: (context) => const GetXQuotesPage(),
+      mixin: (context) => const MixinQuotesPage(),
       isolateInFlutter: (context) => const IsolateInFlutter(),
     };
   }
