@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart' as p;
 
+import '../../core/theme/theme_provider.dart';
 import 'quate_provider.dart';
 
 class RiverpodQuotesPage extends ConsumerWidget {
@@ -16,6 +18,78 @@ class RiverpodQuotesPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Riverpod - Quotes'),
         centerTitle: true,
+        actions: [
+          PopupMenuButton<Color>(
+            icon: const Icon(Icons.palette_outlined),
+            tooltip: 'Change Theme Color',
+            onSelected: (color) {
+              context.read<AppThemeProvider>().changeSeedColor(color);
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: Colors.deepPurple,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.deepPurple),
+                    SizedBox(width: 8),
+                    Text('Deep Purple'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.teal,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.teal),
+                    SizedBox(width: 8),
+                    Text('Teal'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.indigo,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.indigo),
+                    SizedBox(width: 8),
+                    Text('Indigo'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.deepOrange,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.deepOrange),
+                    SizedBox(width: 8),
+                    Text('Deep Orange'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          p.Consumer<AppThemeProvider>(
+            builder: (context, themeProvider, child) {
+              IconData icon;
+              if (themeProvider.themeMode == ThemeMode.dark) {
+                icon = Icons.dark_mode_rounded;
+              } else if (themeProvider.themeMode == ThemeMode.light) {
+                icon = Icons.light_mode_rounded;
+              } else {
+                icon = Icons.brightness_auto_rounded;
+              }
+
+              return IconButton(
+                icon: Icon(icon),
+                tooltip:
+                    'Theme Mode: ${themeProvider.themeMode.name.toUpperCase()}',
+                onPressed: () {
+                  themeProvider.toggleThemeMode();
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: _buildBody(context, theme, state, notifier),
     );
@@ -148,7 +222,8 @@ class RiverpodQuotesPage extends ConsumerWidget {
               vertical: 12,
             ),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Row(

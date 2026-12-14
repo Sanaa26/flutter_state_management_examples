@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/theme/theme_provider.dart';
 import '../../data/datasourace/quotes_local_data_source.dart';
 import '../../data/repositories/quote_repository_impl.dart';
 import '../../domain/usecase/get_quotes.dart';
@@ -22,6 +24,78 @@ class CubitQuotesPage extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Cubit - Quotes'),
           centerTitle: true,
+          actions: [
+            PopupMenuButton<Color>(
+              icon: const Icon(Icons.palette_outlined),
+              tooltip: 'Change Theme Color',
+              onSelected: (color) {
+                context.read<AppThemeProvider>().changeSeedColor(color);
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: Colors.deepPurple,
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: Colors.deepPurple),
+                      SizedBox(width: 8),
+                      Text('Deep Purple'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: Colors.teal,
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: Colors.teal),
+                      SizedBox(width: 8),
+                      Text('Teal'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: Colors.indigo,
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: Colors.indigo),
+                      SizedBox(width: 8),
+                      Text('Indigo'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: Colors.deepOrange,
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: Colors.deepOrange),
+                      SizedBox(width: 8),
+                      Text('Deep Orange'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Consumer<AppThemeProvider>(
+              builder: (context, themeProvider, child) {
+                IconData icon;
+                if (themeProvider.themeMode == ThemeMode.dark) {
+                  icon = Icons.dark_mode_rounded;
+                } else if (themeProvider.themeMode == ThemeMode.light) {
+                  icon = Icons.light_mode_rounded;
+                } else {
+                  icon = Icons.brightness_auto_rounded;
+                }
+
+                return IconButton(
+                  icon: Icon(icon),
+                  tooltip:
+                      'Theme Mode: ${themeProvider.themeMode.name.toUpperCase()}',
+                  onPressed: () {
+                    themeProvider.toggleThemeMode();
+                  },
+                );
+              },
+            ),
+          ],
         ),
         body: BlocBuilder<QuoteCubit, CubitQuoteState>(
           builder: (context, state) {
@@ -36,7 +110,8 @@ class CubitQuotesPage extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                    const Icon(Icons.error_outline,
+                        size: 48, color: Colors.red),
                     const SizedBox(height: 12),
                     Text(state.errorMessage ?? 'Something went wrong'),
                     const SizedBox(height: 16),
@@ -58,7 +133,8 @@ class CubitQuotesPage extends StatelessWidget {
             final quote = state.quotes[state.currentIndex];
 
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               child: Column(
                 children: [
                   // Index Badge
@@ -97,7 +173,8 @@ class CubitQuotesPage extends StatelessWidget {
                           Icon(
                             Icons.format_quote_rounded,
                             size: 56,
-                            color: theme.colorScheme.primary.withOpacity(0.7),
+                            color:
+                                theme.colorScheme.primary.withValues(alpha: 0.7),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -150,7 +227,8 @@ class CubitQuotesPage extends StatelessWidget {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceVariant.withOpacity(0.5),
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(
