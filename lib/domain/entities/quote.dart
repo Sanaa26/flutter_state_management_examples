@@ -1,4 +1,6 @@
-class Quote {
+import 'package:equatable/equatable.dart';
+
+class Quote extends Equatable {
   final int id;
   final String quote;
   final String author;
@@ -8,4 +10,7 @@ class Quote {
     required this.quote,
     required this.author,
   });
+
+  @override
+  List<Object?> get props => [id, quote, author];
 }

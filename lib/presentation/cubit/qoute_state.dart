@@ -1,8 +1,10 @@
+import 'package:equatable/equatable.dart';
+
 import '../../domain/entities/quote.dart';
 
 enum CubitQuoteStatus { initial, loading, success, failure }
 
-class CubitQuoteState {
+class CubitQuoteState extends Equatable {
   final CubitQuoteStatus status;
   final List<Quote> quotes;
   final int currentIndex;
@@ -28,4 +30,7 @@ class CubitQuoteState {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, quotes, currentIndex, errorMessage];
 }
