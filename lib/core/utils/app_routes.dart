@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../presentation/auth/login_screen.dart';
 import '../../presentation/bloc/bloc_widget/qoute_page.dart';
 import '../../presentation/cubit/qoute_page.dart';
 import '../../presentation/custom_widget/dashboard_screen.dart';
@@ -10,9 +11,12 @@ import '../../presentation/mixin/quotes_page_mixin.dart';
 import '../../presentation/provider/quotes_page.dart';
 import '../../presentation/riverpod/quotes_page.dart';
 import '../../presentation/set_state/quotes_page_state.dart';
+import '../../presentation/splash/splash_screen.dart';
 
 class AppRoutes {
-  static const String dashboard = '/';
+  static const String splash = '/';
+  static const String login = '/login';
+  static const String dashboard = '/dashboard';
   static const String setState = '/set_state';
   static const String inheritedWidget = '/inherited_widget';
   static const String provider = '/provider';
@@ -25,6 +29,8 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> getRoutes() {
     return {
+      splash: (context) => const SplashScreen(),
+      login: (context) => const LoginScreen(),
       dashboard: (context) => const DashboardScreen(),
       setState: (context) => const QuotesPageState(),
       inheritedWidget: (context) => const InheritedWidgetQuotesPage(),

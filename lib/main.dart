@@ -51,7 +51,7 @@ class QuotesApp extends StatelessWidget {
           theme: themeProvider.lightTheme,
           darkTheme: themeProvider.darkTheme,
           themeMode: themeProvider.themeMode,
-          initialRoute: AppRoutes.dashboard,
+          initialRoute: AppRoutes.splash,
           routes: AppRoutes.getRoutes(),
         );
       },
