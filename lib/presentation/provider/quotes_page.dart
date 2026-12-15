@@ -20,7 +20,7 @@ class ProviderQuotesPage extends StatelessWidget {
       create: (_) => QuoteProvider(getQuotes: getQuotes)..loadQuotes(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Provider - Quotes'),
+          title: const Text('Provider Pattern'),
           centerTitle: true,
           actions: [
             PopupMenuButton<Color>(
@@ -57,16 +57,6 @@ class ProviderQuotesPage extends StatelessWidget {
                       Icon(Icons.circle, color: Colors.indigo),
                       SizedBox(width: 8),
                       Text('Indigo'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: Colors.deepOrange,
-                  child: Row(
-                    children: [
-                      Icon(Icons.circle, color: Colors.deepOrange),
-                      SizedBox(width: 8),
-                      Text('Deep Orange'),
                     ],
                   ),
                 ),
@@ -132,87 +122,116 @@ class ProviderQuotesPage extends StatelessWidget {
 
             return Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               child: Column(
                 children: [
-                  // Index Badge
+                  // Top Provider Chip
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(20),
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.12),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      'Quote ${provider.currentIndex + 1} of ${provider.quotes.length}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSecondaryContainer,
-                        fontSize: 13,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.layers_rounded,
+                          size: 18,
+                          color: theme.colorScheme.onPrimaryContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'CHANGENOTIFIER PROVIDER • ${provider.currentIndex + 1} / ${provider.quotes.length}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontSize: 12,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
                   const Spacer(),
 
-                  // Main Quote Card
-                  Card(
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                  // Royal Curved Floating Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          theme.colorScheme.primaryContainer,
+                          theme.colorScheme.surface,
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.15),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.format_quote_rounded,
-                            size: 56,
-                            color:
-                                theme.colorScheme.primary.withValues(alpha: 0.7),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.format_quote_rounded,
+                          size: 56,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '"${quote.quote}"',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            height: 1.45,
+                            color: theme.colorScheme.onSurface,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '"${quote.quote}"',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w500,
-                              height: 1.4,
-                              color: theme.colorScheme.onSurface,
+                        ),
+                        const SizedBox(height: 24),
+                        Chip(
+                          avatar: CircleAvatar(
+                            backgroundColor: theme.colorScheme.primary,
+                            child: const Icon(
+                              Icons.person_rounded,
+                              size: 14,
+                              color: Colors.white,
                             ),
                           ),
-                          const SizedBox(height: 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 2,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                quote.author,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 24,
-                                height: 2,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ],
+                          label: Text(
+                            quote.author,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -222,11 +241,11 @@ class ProviderQuotesPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.5),
+                      color: theme.colorScheme.secondaryContainer
+                          .withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(

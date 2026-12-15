@@ -22,7 +22,7 @@ class CubitQuotesPage extends StatelessWidget {
       create: (_) => QuoteCubit(getQuotes: getQuotes)..loadQuotes(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Cubit - Quotes'),
+          title: const Text('Cubit Light BLoC'),
           centerTitle: true,
           actions: [
             PopupMenuButton<Color>(
@@ -32,6 +32,16 @@ class CubitQuotesPage extends StatelessWidget {
                 context.read<AppThemeProvider>().changeSeedColor(color);
               },
               itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: Colors.cyan,
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: Colors.cyan),
+                      SizedBox(width: 8),
+                      Text('Cyan'),
+                    ],
+                  ),
+                ),
                 const PopupMenuItem(
                   value: Colors.deepPurple,
                   child: Row(
@@ -49,26 +59,6 @@ class CubitQuotesPage extends StatelessWidget {
                       Icon(Icons.circle, color: Colors.teal),
                       SizedBox(width: 8),
                       Text('Teal'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: Colors.indigo,
-                  child: Row(
-                    children: [
-                      Icon(Icons.circle, color: Colors.indigo),
-                      SizedBox(width: 8),
-                      Text('Indigo'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: Colors.deepOrange,
-                  child: Row(
-                    children: [
-                      Icon(Icons.circle, color: Colors.deepOrange),
-                      SizedBox(width: 8),
-                      Text('Deep Orange'),
                     ],
                   ),
                 ),
@@ -110,10 +100,10 @@ class CubitQuotesPage extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline,
-                        size: 48, color: Colors.red),
+                    const Icon(Icons.widgets_rounded,
+                        size: 52, color: Colors.cyan),
                     const SizedBox(height: 12),
-                    Text(state.errorMessage ?? 'Something went wrong'),
+                    Text(state.errorMessage ?? 'Cubit state error'),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
@@ -134,87 +124,105 @@ class CubitQuotesPage extends StatelessWidget {
 
             return Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               child: Column(
                 children: [
-                  // Index Badge
+                  // Cubit Pill Badge
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Quote ${state.currentIndex + 1} of ${state.quotes.length}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSecondaryContainer,
-                        fontSize: 13,
+                      color: Colors.cyan.shade50,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.cyan.shade300,
+                        width: 1,
                       ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.widgets_rounded,
+                          size: 18,
+                          color: Colors.cyan.shade800,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'CUBIT STATE EMITTER • ${state.currentIndex + 1} / ${state.quotes.length}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.cyan.shade900,
+                            fontSize: 12,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
                   const Spacer(),
 
-                  // Main Quote Card
-                  Card(
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                  // Geometric Cubit Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Colors.cyan.shade400.withValues(alpha: 0.5),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.cyan.shade900.withValues(alpha: 0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.format_quote_rounded,
-                            size: 56,
-                            color:
-                                theme.colorScheme.primary.withValues(alpha: 0.7),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.format_quote_rounded,
+                          size: 52,
+                          color: Colors.cyan.shade700,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '"${quote.quote}"',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            height: 1.45,
+                            color: theme.colorScheme.onSurface,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '"${quote.quote}"',
-                            textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.cyan.shade100.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '— ${quote.author}',
                             style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w500,
-                              height: 1.4,
-                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: Colors.cyan.shade900,
                             ),
                           ),
-                          const SizedBox(height: 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 2,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                quote.author,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 24,
-                                height: 2,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -224,11 +232,10 @@ class CubitQuotesPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.5),
+                      color: Colors.cyan.shade50.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(
@@ -247,6 +254,10 @@ class CubitQuotesPage extends StatelessWidget {
                           },
                           icon: const Icon(Icons.shuffle_rounded),
                           label: const Text('Random'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.cyan.shade800,
+                            foregroundColor: Colors.white,
+                          ),
                         ),
                         IconButton.filledTonal(
                           onPressed: () {

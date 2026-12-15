@@ -16,7 +16,7 @@ class RiverpodQuotesPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Riverpod - Quotes'),
+        title: const Text('Riverpod 2.0'),
         centerTitle: true,
         actions: [
           PopupMenuButton<Color>(
@@ -53,16 +53,6 @@ class RiverpodQuotesPage extends ConsumerWidget {
                     Icon(Icons.circle, color: Colors.indigo),
                     SizedBox(width: 8),
                     Text('Indigo'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: Colors.deepOrange,
-                child: Row(
-                  children: [
-                    Icon(Icons.circle, color: Colors.deepOrange),
-                    SizedBox(width: 8),
-                    Text('Deep Orange'),
                   ],
                 ),
               ),
@@ -110,13 +100,14 @@ class RiverpodQuotesPage extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const Icon(Icons.water_drop_rounded, size: 52, color: Colors.blueAccent),
             const SizedBox(height: 12),
-            Text(state.errorMessage ?? 'Something went wrong'),
+            Text(state.errorMessage ?? 'Riverpod provider error'),
             const SizedBox(height: 16),
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: () => notifier.loadQuotes(),
-              child: const Text('Retry'),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Invalidate & Re-read'),
             ),
           ],
         ),
@@ -130,86 +121,99 @@ class RiverpodQuotesPage extends ConsumerWidget {
     final quote = state.currentQuote!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         children: [
-          // Index Badge
+          // Riverpod Pill Badge
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              'Quote ${state.currentIndex + 1} of ${state.quotes.length}',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSecondaryContainer,
-                fontSize: 13,
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.blue.shade200,
+                width: 1,
               ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.water_drop_rounded,
+                  size: 16,
+                  color: Colors.blue.shade700,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'RIVERPOD STATE NOTIFIER • ${state.currentIndex + 1} / ${state.quotes.length}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue.shade800,
+                    fontSize: 12,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
             ),
           ),
 
           const Spacer(),
 
-          // Main Quote Card
-          Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+          // Oceanic Minimalist Card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: Colors.blue.shade300.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.shade900.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    size: 56,
-                    color: theme.colorScheme.primary.withValues(alpha: 0.7),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.format_quote_rounded,
+                  size: 52,
+                  color: Colors.blue.shade600,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '"${quote.quote}"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    height: 1.45,
+                    color: theme.colorScheme.onSurface,
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '"${quote.quote}"',
-                    textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade100.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '— ${quote.author}',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.blue.shade900,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 24,
-                        height: 2,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        quote.author,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 24,
-                        height: 2,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
 
@@ -217,13 +221,9 @@ class RiverpodQuotesPage extends ConsumerWidget {
 
           // Action Controls
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.5),
+              color: Colors.blue.shade50.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Row(

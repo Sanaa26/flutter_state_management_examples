@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_state_management_examples/presentation/bloc/bloc_widget/quotes_view.dart';
 
-
 import '../../../data/datasourace/quotes_local_data_source.dart';
 import '../../../data/repositories/quote_repository_impl.dart';
 import '../../../domain/usecase/get_quotes.dart';
@@ -27,7 +26,6 @@ class QuotesPage extends StatelessWidget {
       create: (_) => QuoteBloc(
         getQuotes: getQuotes,
       )..add(LoadQuotes()),
-
       child: const QuotesView(),
     );
   }

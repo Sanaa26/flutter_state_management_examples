@@ -10,12 +10,34 @@ class QuotesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF131525),
       appBar: AppBar(
-        title: const Text('BLoC - Quotes'),
+        backgroundColor: const Color(0xFF131525),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.account_tree_rounded, color: Colors.indigoAccent, size: 22),
+            SizedBox(width: 8),
+            Text(
+              'BLoC Architecture',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
         centerTitle: true,
         actions: [
           PopupMenuButton<Color>(
-            icon: const Icon(Icons.palette_outlined),
+            icon: const Icon(Icons.palette_outlined, color: Colors.white70),
             tooltip: 'Change Theme Color',
             onSelected: (color) {
               context.read<AppThemeProvider>().changeSeedColor(color);
@@ -32,16 +54,6 @@ class QuotesView extends StatelessWidget {
                 ),
               ),
               const PopupMenuItem(
-                value: Colors.teal,
-                child: Row(
-                  children: [
-                    Icon(Icons.circle, color: Colors.teal),
-                    SizedBox(width: 8),
-                    Text('Teal'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
                 value: Colors.indigo,
                 child: Row(
                   children: [
@@ -52,12 +64,12 @@ class QuotesView extends StatelessWidget {
                 ),
               ),
               const PopupMenuItem(
-                value: Colors.deepOrange,
+                value: Colors.teal,
                 child: Row(
                   children: [
-                    Icon(Icons.circle, color: Colors.deepOrange),
+                    Icon(Icons.circle, color: Colors.teal),
                     SizedBox(width: 8),
-                    Text('Deep Orange'),
+                    Text('Teal'),
                   ],
                 ),
               ),
@@ -75,7 +87,7 @@ class QuotesView extends StatelessWidget {
               }
 
               return IconButton(
-                icon: Icon(icon),
+                icon: Icon(icon, color: Colors.white70),
                 tooltip:
                     'Theme Mode: ${themeProvider.themeMode.name.toUpperCase()}',
                 onPressed: () {

@@ -10,12 +10,12 @@ class QuoteBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return BlocBuilder<QuoteBloc, QuoteState>(
       builder: (context, state) {
         if (state.status == QuoteStatus.loading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(color: Colors.indigoAccent),
+          );
         }
 
         if (state.status == QuoteStatus.failure) {
@@ -23,15 +23,23 @@ class QuoteBody extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                const Icon(Icons.bolt_rounded, size: 54, color: Colors.redAccent),
                 const SizedBox(height: 12),
-                Text(state.errorMessage ?? 'Something went wrong'),
+                Text(
+                  state.errorMessage ?? 'Stream error caught in BLoC',
+                  style: const TextStyle(color: Colors.white70, fontSize: 15),
+                ),
                 const SizedBox(height: 16),
-                ElevatedButton(
+                ElevatedButton.icon(
                   onPressed: () {
                     context.read<QuoteBloc>().add(LoadQuotes());
                   },
-                  child: const Text('Retry'),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Re-dispatch Event'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.indigoAccent,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -39,131 +47,176 @@ class QuoteBody extends StatelessWidget {
         }
 
         if (state.quotes.isEmpty) {
-          return const Center(child: Text('No quotes available'));
+          return const Center(
+            child: Text(
+              'No quotes in stream',
+              style: TextStyle(color: Colors.white70),
+            ),
+          );
         }
 
         final quote = state.quotes[state.currentIndex];
 
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             children: [
-              // Index Badge
+              // Top Stream Status Chip
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer,
+                  color: Colors.indigoAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Quote ${state.currentIndex + 1} of ${state.quotes.length}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSecondaryContainer,
-                    fontSize: 13,
+                  border: Border.all(
+                    color: Colors.indigoAccent.withValues(alpha: 0.4),
+                    width: 1,
                   ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Colors.greenAccent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'EVENT STREAM • QUOTE ${state.currentIndex + 1} OF ${state.quotes.length}',
+                      style: const TextStyle(
+                        color: Colors.indigoAccent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               const Spacer(),
 
-              // Main Quote Card
-              Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+              // Custom Cyberpunk Style Quote Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF1E2238), Color(0xFF17192C)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.indigoAccent.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.indigoAccent.withValues(alpha: 0.15),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.format_quote_rounded,
-                        size: 56,
-                        color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.indigoAccent.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '"${quote.quote}"',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
-                          height: 1.4,
-                          color: theme.colorScheme.onSurface,
+                      child: const Icon(
+                        Icons.format_quote_rounded,
+                        size: 40,
+                        color: Colors.indigoAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      '"${quote.quote}"',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '— ${quote.author}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.indigoAccent,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 2,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            quote.author,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 24,
-                            height: 2,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
 
               const Spacer(),
 
-              // Action Controls
+              // Stream Action Controls
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(30),
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    IconButton.filledTonal(
+                    IconButton(
                       onPressed: () {
                         context.read<QuoteBloc>().add(PreviousQuote());
                       },
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      tooltip: 'Previous Quote',
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white),
+                      tooltip: 'Previous Event',
                     ),
-                    FilledButton.icon(
+                    ElevatedButton.icon(
                       onPressed: () {
                         context.read<QuoteBloc>().add(RandomQuote());
                       },
                       icon: const Icon(Icons.shuffle_rounded),
-                      label: const Text('Random'),
+                      label: const Text('DISPATCH RANDOM'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.indigoAccent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
                     ),
-                    IconButton.filledTonal(
+                    IconButton(
                       onPressed: () {
                         context.read<QuoteBloc>().add(NextQuote());
                       },
-                      icon: const Icon(Icons.arrow_forward_rounded),
-                      tooltip: 'Next Quote',
+                      icon: const Icon(Icons.arrow_forward_ios_rounded,
+                          color: Colors.white),
+                      tooltip: 'Next Event',
                     ),
                   ],
                 ),
