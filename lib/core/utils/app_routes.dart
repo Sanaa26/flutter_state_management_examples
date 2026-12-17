@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../presentation/auth/login_screen.dart';
+import '../../presentation/auth/otp_verification_screen.dart';
+import '../../presentation/auth/phone_login_screen.dart';
 import '../../presentation/bloc/bloc_widget/qoute_page.dart';
 import '../../presentation/cubit/qoute_page.dart';
 import '../../presentation/custom_widget/dashboard_screen.dart';
@@ -16,6 +18,8 @@ import '../../presentation/splash/splash_screen.dart';
 class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
+  static const String phoneLogin = '/phone_login';
+  static const String otpVerification = '/otp_verification';
   static const String dashboard = '/dashboard';
   static const String setState = '/set_state';
   static const String inheritedWidget = '/inherited_widget';
@@ -31,6 +35,11 @@ class AppRoutes {
     return {
       splash: (context) => const SplashScreen(),
       login: (context) => const LoginScreen(),
+      phoneLogin: (context) => const PhoneLoginScreen(),
+      otpVerification: (context) {
+        final phone = ModalRoute.of(context)?.settings.arguments as String? ?? '';
+        return OtpVerificationScreen(phoneNumber: phone);
+      },
       dashboard: (context) => const DashboardScreen(),
       setState: (context) => const QuotesPageState(),
       inheritedWidget: (context) => const InheritedWidgetQuotesPage(),

@@ -41,6 +41,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _handlePhoneLogin() {
+    Navigator.pushNamed(context, AppRoutes.phoneLogin);
+  }
+
   void _handleGuestLogin() {
     Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
   }
@@ -174,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 24),
 
                   // Login Primary Button
                   SizedBox(
@@ -196,12 +200,35 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             )
                           : const Text(
-                              'Sign In',
+                              'Sign In with Email',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Login with Phone Number Button
+                  SizedBox(
+                    height: 52,
+                    child: OutlinedButton.icon(
+                      onPressed: _handlePhoneLogin,
+                      icon: const Icon(Icons.phone_iphone_rounded),
+                      label: const Text(
+                        'Sign In with Phone OTP',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
                     ),
                   ),
 
@@ -239,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   // Continue as Guest Outlined Button
                   SizedBox(
                     height: 52,
-                    child: OutlinedButton.icon(
+                    child: TextButton.icon(
                       onPressed: _handleGuestLogin,
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: const Text(
@@ -247,11 +274,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),
