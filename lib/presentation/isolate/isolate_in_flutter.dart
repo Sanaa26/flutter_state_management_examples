@@ -96,7 +96,10 @@ class _IsolateInFlutterState extends State<IsolateInFlutter> {
                     Text(
                       'Watch if the animation stutters or freezes during calculation.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     SizedBox(

@@ -17,8 +17,8 @@ class QuoteController extends GetxController {
 
   Quote? get currentQuote =>
       quotes.isNotEmpty && currentIndex.value < quotes.length
-          ? quotes[currentIndex.value]
-          : null;
+      ? quotes[currentIndex.value]
+      : null;
 
   @override
   void onInit() {

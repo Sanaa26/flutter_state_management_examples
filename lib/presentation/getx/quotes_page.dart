@@ -18,10 +18,7 @@ class GetXQuotesPage extends StatelessWidget {
     final controller = Get.put(QuoteController(getQuotes: getQuotes));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GetX - Quotes'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('GetX - Quotes'), centerTitle: true),
       body: Obx(() {
         final theme = Theme.of(context);
 
@@ -146,7 +143,9 @@ class GetXQuotesPage extends StatelessWidget {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Row(
