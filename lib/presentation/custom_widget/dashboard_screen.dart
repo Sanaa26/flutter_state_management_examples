@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/theme/theme_provider.dart';
 import '../../core/utils/app_routes.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -17,6 +19,22 @@ class DashboardScreen extends StatelessWidget {
         icon: Icons.refresh_rounded,
         color: Colors.teal,
         route: AppRoutes.setState,
+      ),
+      _OptionItem(
+        title: 'InheritedWidget - Quotes',
+        subtitle: 'Flutter core widget for passing state down the widget tree',
+        badge: 'Core Widget',
+        icon: Icons.account_tree_outlined,
+        color: Colors.amber.shade800,
+        route: AppRoutes.inheritedWidget,
+      ),
+      _OptionItem(
+        title: 'Mixin - Quotes Example',
+        subtitle: 'Code reuse across multiple classes using Dart mixins',
+        badge: 'Dart Feature',
+        icon: Icons.extension_rounded,
+        color: Colors.purple.shade700,
+        route: AppRoutes.mixin,
       ),
       _OptionItem(
         title: 'BLoC - Quotes',
@@ -66,14 +84,6 @@ class DashboardScreen extends StatelessWidget {
         color: Colors.deepOrange,
         route: AppRoutes.isolateInFlutter,
       ),
-      _OptionItem(
-        title: 'User Profile',
-        subtitle: 'View user details, stats, settings and preferences',
-        badge: 'Account',
-        icon: Icons.person_rounded,
-        color: Colors.pink.shade600,
-        route: AppRoutes.profile,
-      ),
     ];
 
     return Scaffold(
@@ -84,11 +94,74 @@ class DashboardScreen extends StatelessWidget {
         ),
         centerTitle: true,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person_rounded),
-            tooltip: 'User Profile',
-            onPressed: () {
-              Navigator.pushNamed(context, AppRoutes.profile);
+          PopupMenuButton<Color>(
+            icon: const Icon(Icons.palette_outlined),
+            tooltip: 'Change Theme Color',
+            onSelected: (color) {
+              context.read<AppThemeProvider>().changeSeedColor(color);
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: Colors.deepPurple,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.deepPurple),
+                    SizedBox(width: 8),
+                    Text('Deep Purple'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.teal,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.teal),
+                    SizedBox(width: 8),
+                    Text('Teal'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.indigo,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.indigo),
+                    SizedBox(width: 8),
+                    Text('Indigo'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.deepOrange,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.deepOrange),
+                    SizedBox(width: 8),
+                    Text('Deep Orange'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Consumer<AppThemeProvider>(
+            builder: (context, themeProvider, child) {
+              IconData icon;
+              if (themeProvider.themeMode == ThemeMode.dark) {
+                icon = Icons.dark_mode_rounded;
+              } else if (themeProvider.themeMode == ThemeMode.light) {
+                icon = Icons.light_mode_rounded;
+              } else {
+                icon = Icons.brightness_auto_rounded;
+              }
+
+              return IconButton(
+                icon: Icon(icon),
+                tooltip:
+                    'Theme Mode: ${themeProvider.themeMode.name.toUpperCase()}',
+                onPressed: () {
+                  themeProvider.toggleThemeMode();
+                },
+              );
             },
           ),
         ],

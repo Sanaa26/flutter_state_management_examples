@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasourace/quotes_local_data_source.dart';
@@ -9,7 +10,7 @@ import '../../domain/usecase/get_quotes.dart';
 
 enum RiverpodQuoteStatus { initial, loading, success, failure }
 
-class RiverpodQuoteState {
+class RiverpodQuoteState extends Equatable {
   final RiverpodQuoteStatus status;
   final List<Quote> quotes;
   final int currentIndex;
@@ -40,6 +41,9 @@ class RiverpodQuoteState {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, quotes, currentIndex, errorMessage];
 }
 
 final quotesLocalDataSourceProvider = Provider<QuotesLocalDataSource>((ref) {

@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 import '../../domain/entities/quote.dart';
 
 enum QuoteStatus {
@@ -7,7 +9,7 @@ enum QuoteStatus {
   failure,
 }
 
-class QuoteState {
+class QuoteState extends Equatable {
   final QuoteStatus status;
   final List<Quote> quotes;
   final int currentIndex;
@@ -33,4 +35,7 @@ class QuoteState {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, quotes, currentIndex, errorMessage];
 }

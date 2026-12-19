@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/theme/theme_provider.dart';
 import '../../data/datasourace/quotes_local_data_source.dart';
 import '../../data/repositories/quote_repository_impl.dart';
 import '../../domain/entities/quote.dart';
@@ -40,6 +42,7 @@ class _QuotesPageState extends State<QuotesPageState> {
       setState(() {
         quotes = result;
         isLoading = false;
+        currentIndex = 0;
       });
     } catch (e) {
       setState(() {
@@ -75,8 +78,60 @@ class _QuotesPageState extends State<QuotesPageState> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('setState - Quotes'),
+        title: const Text('setState Pattern'),
         centerTitle: true,
+        actions: [
+          PopupMenuButton<Color>(
+            icon: const Icon(Icons.palette_outlined),
+            tooltip: 'Change Theme Color',
+            onSelected: (color) {
+              context.read<AppThemeProvider>().changeSeedColor(color);
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: Colors.teal,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.teal),
+                    SizedBox(width: 8),
+                    Text('Teal'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: Colors.deepPurple,
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, color: Colors.deepPurple),
+                    SizedBox(width: 8),
+                    Text('Deep Purple'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Consumer<AppThemeProvider>(
+            builder: (context, themeProvider, child) {
+              IconData icon;
+              if (themeProvider.themeMode == ThemeMode.dark) {
+                icon = Icons.dark_mode_rounded;
+              } else if (themeProvider.themeMode == ThemeMode.light) {
+                icon = Icons.light_mode_rounded;
+              } else {
+                icon = Icons.brightness_auto_rounded;
+              }
+
+              return IconButton(
+                icon: Icon(icon),
+                tooltip:
+                    'Theme Mode: ${themeProvider.themeMode.name.toUpperCase()}',
+                onPressed: () {
+                  themeProvider.toggleThemeMode();
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: buildBody(),
     );
@@ -114,83 +169,100 @@ class _QuotesPageState extends State<QuotesPageState> {
     final quote = quotes[currentIndex];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         children: [
           // Index Badge
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              'Quote ${currentIndex + 1} of ${quotes.length}',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSecondaryContainer,
-                fontSize: 13,
+              color: Colors.teal.shade50,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.teal.shade200,
+                width: 1,
               ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.refresh_rounded,
+                  size: 18,
+                  color: Colors.teal.shade800,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'STATEFULWIDGET SETSTATE • ${currentIndex + 1} / ${quotes.length}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.teal.shade900,
+                    fontSize: 12,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
             ),
           ),
 
           const Spacer(),
 
-          // Main Quote Card
-          Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+          // Warm Note Style Main Card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: Colors.teal.shade300.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.teal.shade900.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    size: 56,
-                    color: theme.colorScheme.primary.withOpacity(0.7),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.format_quote_rounded,
+                  size: 52,
+                  color: Colors.teal.shade700,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '"${quote.quote}"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    height: 1.45,
+                    color: theme.colorScheme.onSurface,
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '"${quote.quote}"',
-                    textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.teal.shade100.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '— ${quote.author}',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.teal.shade900,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 24,
-                        height: 2,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        quote.author,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 24,
-                        height: 2,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
 
@@ -198,9 +270,9 @@ class _QuotesPageState extends State<QuotesPageState> {
 
           // Action Controls
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceVariant.withOpacity(0.5),
+              color: Colors.teal.shade50.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Row(
@@ -215,6 +287,10 @@ class _QuotesPageState extends State<QuotesPageState> {
                   onPressed: randomQuote,
                   icon: const Icon(Icons.shuffle_rounded),
                   label: const Text('Random'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.teal.shade800,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
                 IconButton.filledTonal(
                   onPressed: nextQuote,
