@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationService {
@@ -6,11 +7,9 @@ class NotificationService {
 
   static final NotificationService instance = NotificationService._();
 
-  final FirebaseMessaging _firebaseMessaging =
-      FirebaseMessaging.instance;
-
+  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
-  FlutterLocalNotificationsPlugin();
+      FlutterLocalNotificationsPlugin();
 
   static const String channelId = 'daily_quotes';
   static const String channelName = 'Daily Quotes';
@@ -18,10 +17,6 @@ class NotificationService {
       'Daily motivational quote notifications';
 
   Future<void> initialize() async {
-    // --------------------------------------------------
-    // 1. Initialize local notifications
-    // --------------------------------------------------
-
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
@@ -33,13 +28,9 @@ class NotificationService {
     await _localNotifications.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (response) {
-        print('Notification clicked: ${response.payload}');
+        debugPrint('Notification clicked: ${response.payload}');
       },
     );
-
-    // --------------------------------------------------
-    // 2. Create Android notification channel
-    // --------------------------------------------------
 
     const androidChannel = AndroidNotificationChannel(
       channelId,
@@ -50,102 +41,45 @@ class NotificationService {
 
     await _localNotifications
         .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(androidChannel);
 
-    // --------------------------------------------------
-    // 3. Request notification permission
-    // --------------------------------------------------
-
-    final permission =
-    await _firebaseMessaging.requestPermission(
+    final permission = await _firebaseMessaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
 
-    print(
-      'Notification permission: '
-          '${permission.authorizationStatus}',
+    debugPrint(
+      'Notification permission: ${permission.authorizationStatus}',
     );
 
-    // --------------------------------------------------
-    // 4. Subscribe to daily quote topic
-    // --------------------------------------------------
-
-    await _firebaseMessaging.subscribeToTopic(
-      'daily_quotes',
-    );
-
-    print('Subscribed to daily_quotes');
-
-    // --------------------------------------------------
-    // 5. Get FCM token
-    // --------------------------------------------------
+    await _firebaseMessaging.subscribeToTopic('daily_quotes');
+    debugPrint('Subscribed to daily_quotes');
 
     final token = await _firebaseMessaging.getToken();
+    debugPrint('FCM TOKEN: $token');
 
-    print('=================================');
-    print('FCM TOKEN');
-    print(token);
-    print('=================================');
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint('Foreground notification received');
+      debugPrint('Title: ${message.notification?.title}');
+      debugPrint('Body: ${message.notification?.body}');
+      _showLocalNotification(message);
+    });
 
-    // --------------------------------------------------
-    // 6. Foreground notification
-    // --------------------------------------------------
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      debugPrint('Notification clicked. Data: ${message.data}');
+    });
 
-    FirebaseMessaging.onMessage.listen(
-          (RemoteMessage message) {
-        print('Foreground notification received');
-
-        print(
-          'Title: ${message.notification?.title}',
-        );
-
-        print(
-          'Body: ${message.notification?.body}',
-        );
-
-        _showLocalNotification(message);
-      },
-    );
-
-    // --------------------------------------------------
-    // 7. Notification opened
-    // --------------------------------------------------
-
-    FirebaseMessaging.onMessageOpenedApp.listen(
-          (RemoteMessage message) {
-        print('Notification clicked');
-
-        print('Data: ${message.data}');
-      },
-    );
-
-    // --------------------------------------------------
-    // 8. App opened from terminated state
-    // --------------------------------------------------
-
-    final initialMessage =
-    await _firebaseMessaging.getInitialMessage();
-
+    final initialMessage = await _firebaseMessaging.getInitialMessage();
     if (initialMessage != null) {
-      print('App opened from notification');
-
-      print(
-        'Data: ${initialMessage.data}',
-      );
+      debugPrint('App opened from notification. Data: ${initialMessage.data}');
     }
   }
 
-  Future<void> _showLocalNotification(
-      RemoteMessage message,
-      ) async {
+  Future<void> _showLocalNotification(RemoteMessage message) async {
     final notification = message.notification;
-
-    if (notification == null) {
-      return;
-    }
+    if (notification == null) return;
 
     const androidDetails = AndroidNotificationDetails(
       channelId,

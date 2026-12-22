@@ -134,8 +134,8 @@ class _IsolateInFlutterState extends State<IsolateInFlutter> {
             // Status Card
             Card(
               color: _isRunning
-                  ? theme.colorScheme.primaryContainer.withOpacity(0.4)
-                  : theme.colorScheme.surfaceVariant.withOpacity(0.5),
+                  ? theme.colorScheme.primaryContainer.withValues(alpha: 0.4)
+                  : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),

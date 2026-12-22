@@ -1,20 +1,12 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(
-    RemoteMessage message,
-    ) async {
-  print('Background notification received');
-
-  print(
-    'Title: ${message.notification?.title}',
-  );
-
-  print(
-    'Body: ${message.notification?.body}',
-  );
-
-  print(
-    'Data: ${message.data}',
-  );
+  RemoteMessage message,
+) async {
+  debugPrint('Background notification received');
+  debugPrint('Title: ${message.notification?.title}');
+  debugPrint('Body: ${message.notification?.body}');
+  debugPrint('Data: ${message.data}');
 }
