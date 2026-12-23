@@ -13,10 +13,19 @@ class PhoneLoginScreen extends StatefulWidget {
 class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
-  String _selectedCountryCode = '+1';
+
+  // Auto selected Indian Country Code (+91)
+  String _selectedCountryCode = '+91';
   bool _isLoading = false;
 
-  final List<String> _countryCodes = ['+1', '+91', '+44', '+81', '+49', '+33'];
+  final List<Map<String, String>> _countryCodes = [
+    {'code': '+91', 'country': '🇮🇳 (+91)'},
+    {'code': '+1', 'country': '🇺🇸 (+1)'},
+    {'code': '+44', 'country': '🇬🇧 (+44)'},
+    {'code': '+81', 'country': '🇯🇵 (+81)'},
+    {'code': '+49', 'country': '🇩🇪 (+49)'},
+    {'code': '+33', 'country': '🇫🇷 (+33)'},
+  ];
 
   @override
   void dispose() {
@@ -33,9 +42,10 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
       // Complete Autofill Context
       TextInput.finishAutofillContext();
 
-      final fullPhoneNumber = '$_selectedCountryCode ${_phoneController.text.trim()}';
+      final fullPhoneNumber =
+          '$_selectedCountryCode ${_phoneController.text.trim()}';
 
-      Future.delayed(const Duration(milliseconds: 1000), () {
+      Future.delayed(const Duration(milliseconds: 800), () {
         if (mounted) {
           setState(() {
             _isLoading = false;
@@ -88,7 +98,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     const SizedBox(height: 24),
 
                     Text(
-                      'Enter Your Phone Number',
+                      'Enter Indian Phone Number',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 24,
@@ -100,7 +110,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'We will send a 4-digit OTP code to verify your phone number.',
+                      'Auto-selected India (+91). Enter 10-digit number to proceed.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -114,7 +124,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Country Code Dropdown
+                        // Country Code Dropdown (Auto-selected +91)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
@@ -126,13 +136,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               value: _selectedCountryCode,
-                              items: _countryCodes.map((code) {
+                              items: _countryCodes.map((item) {
                                 return DropdownMenuItem(
-                                  value: code,
+                                  value: item['code'],
                                   child: Text(
-                                    code,
+                                    item['country']!,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 );
@@ -161,7 +172,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                               LengthLimitingTextInputFormatter(10),
                             ],
                             decoration: InputDecoration(
-                              labelText: 'Phone Number',
+                              labelText: 'Mobile Number',
                               hintText: '9876543210',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -173,12 +184,17 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                                 ),
                               ),
                             ),
+                            onChanged: (value) {
+                              if (value.length == 10 && !_isLoading) {
+                                _sendOtp();
+                              }
+                            },
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
-                                return 'Please enter phone number';
+                                return 'Please enter mobile number';
                               }
                               if (val.trim().length < 10) {
-                                return 'Enter a valid 10-digit number';
+                                return 'Enter valid 10-digit number';
                               }
                               return null;
                             },
@@ -189,7 +205,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
 
                     const SizedBox(height: 28),
 
-                    // Send OTP Button
+                    // Send OTP Button / Auto Proceed
                     SizedBox(
                       height: 52,
                       child: FilledButton(
@@ -209,7 +225,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                                 ),
                               )
                             : const Text(
-                                'Send OTP Code',
+                                'Send OTP Code & Proceed',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

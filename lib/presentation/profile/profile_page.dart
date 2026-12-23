@@ -79,7 +79,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Alex Morgan',
+                      'Sana Khan',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -157,7 +157,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           title: const Text('Email Address'),
-                          subtitle: const Text('alex.morgan@example.com'),
+                          subtitle: const Text('sana.khan@example.com'),
                         ),
                         const Divider(height: 1, indent: 64),
                         ListTile(
@@ -173,7 +173,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           title: const Text('Phone Number'),
-                          subtitle: const Text('+1 (555) 234-5678'),
+                          subtitle: const Text('+91 (555) 234-5678'),
                         ),
                         const Divider(height: 1, indent: 64),
                         ListTile(
@@ -189,7 +189,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           title: const Text('Location'),
-                          subtitle: const Text('San Francisco, CA'),
+                          subtitle: const Text('Mumbai, India'),
                         ),
                       ],
                     ),

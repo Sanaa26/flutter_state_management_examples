@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../presentation/about/about_us_screen.dart';
 import '../../presentation/auth/login_screen.dart';
 import '../../presentation/auth/otp_verification_screen.dart';
 import '../../presentation/auth/phone_login_screen.dart';
 import '../../presentation/bloc/bloc_widget/qoute_page.dart';
+import '../../presentation/contact/contact_us_screen.dart';
 import '../../presentation/cubit/qoute_page.dart';
 import '../../presentation/custom_widget/dashboard_screen.dart';
+import '../../presentation/feedback/feedback_screen.dart';
 import '../../presentation/getx/quotes_page.dart';
 import '../../presentation/inherited_widget/quotes_page.dart';
 import '../../presentation/isolate/isolate_in_flutter.dart';
 import '../../presentation/mixin/quotes_page_mixin.dart';
+import '../../presentation/profile/profile_page.dart';
 import '../../presentation/provider/quotes_page.dart';
 import '../../presentation/riverpod/quotes_page.dart';
 import '../../presentation/set_state/quotes_page_state.dart';
+import '../../presentation/settings/settings_screen.dart';
 import '../../presentation/splash/splash_screen.dart';
 
 class AppRoutes {
@@ -30,6 +35,11 @@ class AppRoutes {
   static const String getx = '/getx';
   static const String mixin = '/mixin';
   static const String isolateInFlutter = '/isolateInFlutter';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+  static const String aboutUs = '/about_us';
+  static const String feedback = '/feedback';
+  static const String contactUs = '/contact_us';
 
   static Map<String, WidgetBuilder> getRoutes() {
     return {
@@ -50,6 +60,11 @@ class AppRoutes {
       getx: (context) => const GetXQuotesPage(),
       mixin: (context) => const MixinQuotesPage(),
       isolateInFlutter: (context) => const IsolateInFlutter(),
+      profile: (context) => const ProfilePage(),
+      settings: (context) => const SettingsScreen(),
+      aboutUs: (context) => const AboutUsScreen(),
+      feedback: (context) => const FeedbackScreen(),
+      contactUs: (context) => const ContactUsScreen(),
     };
   }
 }
