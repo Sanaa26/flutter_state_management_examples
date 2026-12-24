@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/app_routes.dart';
+import '../../data/datasourace/navigation_local_data_source.dart';
+import '../../data/repositories/navigation_repository_impl.dart';
+import '../../domain/entities/nav_item.dart';
+import '../../domain/usecase/get_nav_items.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
+  IconData _getIconForDestination(NavDestination destination) {
+    switch (destination) {
+      case NavDestination.dashboard:
+        return Icons.dashboard_rounded;
+      case NavDestination.profile:
+        return Icons.person_rounded;
+      case NavDestination.settings:
+        return Icons.settings_rounded;
+      case NavDestination.feedback:
+        return Icons.feedback_rounded;
+      case NavDestination.contactUs:
+        return Icons.contact_support_rounded;
+      case NavDestination.aboutUs:
+        return Icons.info_rounded;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final localDataSource = NavigationLocalDataSource();
+    final repository = NavigationRepositoryImpl(localDataSource: localDataSource);
+    final getNavItems = GetNavItems(repository);
 
     return Drawer(
       child: Column(
@@ -40,67 +63,61 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             accountName: const Text(
-              'Alex Morgan',
+              'Sana',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
-            accountEmail: const Text('alex.morgan@example.com'),
+            accountEmail: const Text('sana@example.com'),
           ),
 
-          // Menu Navigation Destinations
+          // Menu Navigation Destinations powered by Clean Architecture UseCase
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.dashboard_rounded),
-                  title: const Text('Dashboard'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
+            child: FutureBuilder<List<NavItem>>(
+              future: getNavItems(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final items = snapshot.data!;
+
+                return ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return ListTile(
+                      leading: Icon(_getIconForDestination(item.destination)),
+                      title: Text(item.title),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          item.badge,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(context);
+                        if (item.destination == NavDestination.dashboard) {
+                          Navigator.pushReplacementNamed(context, item.route);
+                        } else {
+                          Navigator.pushNamed(context, item.route);
+                        }
+                      },
+                    );
                   },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.person_rounded),
-                  title: const Text('Profile'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.profile);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.settings_rounded),
-                  title: const Text('Settings'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.settings);
-                  },
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.feedback_rounded),
-                  title: const Text('Feedback'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.feedback);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.contact_support_rounded),
-                  title: const Text('Contact Us'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.contactUs);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.info_rounded),
-                  title: const Text('About Us'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.aboutUs);
-                  },
-                ),
-              ],
+                );
+              },
             ),
           ),
 
