@@ -1,354 +1,325 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ProfilePage extends StatefulWidget {
+import '../../data/datasourace/profile_local_data_source.dart';
+import '../../data/repositories/profile_repository_impl.dart';
+import '../../domain/usecase/get_profile.dart';
+import '../../domain/usecase/update_profile.dart';
+import '../bloc/profile/profile_bloc.dart';
+import '../bloc/profile/profile_event.dart';
+import '../bloc/profile/profile_state.dart';
+
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  Widget build(BuildContext context) {
+    final dataSource = ProfileLocalDataSource();
+    final repository = ProfileRepositoryImpl(localDataSource: dataSource);
+    final getProfile = GetProfile(repository);
+    final updateProfile = UpdateProfile(repository);
+
+    return BlocProvider(
+      create: (_) => ProfileBloc(
+        getProfile: getProfile,
+        updateProfile: updateProfile,
+      )..add(LoadProfileEvent()),
+      child: const _ProfileView(),
+    );
+  }
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  bool _notificationsEnabled = true;
-  bool _darkModeEnabled = false;
-  String _selectedPattern = 'BLoC';
+class _ProfileView extends StatelessWidget {
+  const _ProfileView();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // Silver App Bar with Profile Header
-          SliverAppBar(
-            expandedHeight: 260.0,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      theme.colorScheme.primary,
-                      theme.colorScheme.tertiary,
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 40),
-                    // Profile Image Avatar with Edit Badge
-                    Stack(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const CircleAvatar(
-                            radius: 46,
-                            backgroundColor: Colors.deepPurple,
-                            child: Icon(
-                              Icons.person_rounded,
-                              size: 56,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.secondary,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: const Icon(
-                              Icons.edit_rounded,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Sana Khan',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Flutter & Mobile Architecture Enthusiast 🚀',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+      body: BlocBuilder<ProfileBloc, ProfileState>(
+        builder: (context, state) {
+          if (state is ProfileLoading || state is ProfileInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-          // Body Content
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          if (state is ProfileError) {
+            return Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // User Quick Stats Row
-                  Row(
-                    children: [
-                      _buildStatCard(
-                        context,
-                        title: 'Quotes Saved',
-                        value: '42',
-                        icon: Icons.bookmark_rounded,
-                        color: Colors.amber.shade700,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildStatCard(
-                        context,
-                        title: 'Patterns',
-                        value: '6',
-                        icon: Icons.account_tree_rounded,
-                        color: Colors.indigo,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildStatCard(
-                        context,
-                        title: 'Favorites',
-                        value: '128',
-                        icon: Icons.favorite_rounded,
-                        color: Colors.redAccent,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Personal Information Section
-                  _buildSectionHeader('Personal Information'),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
                   const SizedBox(height: 12),
-                  Card(
-                    child: Column(
-                      children: [
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.email_rounded,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          title: const Text('Email Address'),
-                          subtitle: const Text('sana.khan@example.com'),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.phone_rounded,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          title: const Text('Phone Number'),
-                          subtitle: const Text('+91 (555) 234-5678'),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.location_on_rounded,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          title: const Text('Location'),
-                          subtitle: const Text('Mumbai, India'),
-                        ),
-                      ],
-                    ),
+                  Text(state.message),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () =>
+                        context.read<ProfileBloc>().add(LoadProfileEvent()),
+                    child: const Text('Retry'),
                   ),
-
-                  const SizedBox(height: 24),
-
-                  // Application Preferences Section
-                  _buildSectionHeader('Preferences'),
-                  const SizedBox(height: 12),
-                  Card(
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          value: _notificationsEnabled,
-                          onChanged: (val) {
-                            setState(() => _notificationsEnabled = val);
-                          },
-                          secondary: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.notifications_active_rounded,
-                              color: Colors.orange,
-                            ),
-                          ),
-                          title: const Text('Daily Quote Notifications'),
-                          subtitle: const Text('Receive a daily quote push notification'),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        SwitchListTile(
-                          value: _darkModeEnabled,
-                          onChanged: (val) {
-                            setState(() => _darkModeEnabled = val);
-                          },
-                          secondary: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.purple.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.dark_mode_rounded,
-                              color: Colors.purple,
-                            ),
-                          ),
-                          title: const Text('Dark Mode'),
-                          subtitle: const Text('Toggle app dark theme'),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.teal.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.tune_rounded,
-                              color: Colors.teal,
-                            ),
-                          ),
-                          title: const Text('Default State Management'),
-                          subtitle: Text('Currently set to $_selectedPattern'),
-                          trailing: DropdownButton<String>(
-                            value: _selectedPattern,
-                            underline: const SizedBox.shrink(),
-                            items: ['setState', 'BLoC', 'Cubit', 'Provider', 'Riverpod', 'GetX']
-                                .map(
-                                  (pattern) => DropdownMenuItem(
-                                    value: pattern,
-                                    child: Text(pattern),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _selectedPattern = value);
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Account Actions
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Profile details updated successfully!'),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.save_rounded),
-                      label: const Text(
-                        'Save Changes',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Logged out successfully'),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.logout_rounded),
-                      label: const Text(
-                        'Log Out',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade50,
-                        foregroundColor: Colors.red.shade700,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+            );
+          }
 
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0.5,
+          final profile = (state as ProfileLoaded).profile;
+
+          return CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 260.0,
+                pinned: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary,
+                          theme.colorScheme.tertiary,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 40),
+                        Stack(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const CircleAvatar(
+                                radius: 46,
+                                backgroundColor: Colors.deepPurple,
+                                child: Icon(
+                                  Icons.person_rounded,
+                                  size: 56,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.secondary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          profile.name,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          profile.bio,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 20,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _buildStatCard(
+                            context,
+                            title: 'Quotes Saved',
+                            value: '${profile.quotesSaved}',
+                            icon: Icons.bookmark_rounded,
+                            color: Colors.amber.shade700,
+                          ),
+                          const SizedBox(width: 12),
+                          _buildStatCard(
+                            context,
+                            title: 'Patterns',
+                            value: '${profile.patternsCount}',
+                            icon: Icons.account_tree_rounded,
+                            color: Colors.indigo,
+                          ),
+                          const SizedBox(width: 12),
+                          _buildStatCard(
+                            context,
+                            title: 'Favorites',
+                            value: '${profile.favoritesCount}',
+                            icon: Icons.favorite_rounded,
+                            color: Colors.redAccent,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Personal Information',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Card(
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.email_rounded,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              title: const Text('Email Address'),
+                              subtitle: Text(profile.email),
+                            ),
+                            const Divider(height: 1, indent: 64),
+                            ListTile(
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.phone_rounded,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              title: const Text('Phone Number'),
+                              subtitle: Text(profile.phone),
+                            ),
+                            const Divider(height: 1, indent: 64),
+                            ListTile(
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.location_on_rounded,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              title: const Text('Location'),
+                              subtitle: Text(profile.location),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Preferences',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Card(
+                        child: Column(
+                          children: [
+                            SwitchListTile(
+                              value: profile.notificationsEnabled,
+                              onChanged: (val) {
+                                context.read<ProfileBloc>().add(
+                                      UpdateProfileEvent(
+                                        profile.copyWith(
+                                          notificationsEnabled: val,
+                                        ),
+                                      ),
+                                    );
+                              },
+                              title: const Text('Daily Quote Notifications'),
+                              subtitle: const Text(
+                                'Receive a daily quote push notification',
+                              ),
+                            ),
+                            const Divider(height: 1, indent: 64),
+                            SwitchListTile(
+                              value: profile.darkModeEnabled,
+                              onChanged: (val) {
+                                context.read<ProfileBloc>().add(
+                                      UpdateProfileEvent(
+                                        profile.copyWith(darkModeEnabled: val),
+                                      ),
+                                    );
+                              },
+                              title: const Text('Dark Mode'),
+                              subtitle: const Text('Toggle app dark theme'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            context.read<ProfileBloc>().add(
+                                  UpdateProfileEvent(profile),
+                                );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Profile details saved via BLoC & Local DB!',
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.save_rounded),
+                          label: const Text(
+                            'Save Changes (BLoC)',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
