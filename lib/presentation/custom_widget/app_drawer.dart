@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/app_routes.dart';
 import '../../data/datasourace/navigation_local_data_source.dart';
 import '../../data/repositories/navigation_repository_impl.dart';
 import '../../domain/entities/nav_item.dart';
@@ -23,6 +24,40 @@ class AppDrawer extends StatelessWidget {
       case NavDestination.aboutUs:
         return Icons.info_rounded;
     }
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.logout_rounded, color: Colors.redAccent),
+            SizedBox(width: 8),
+            Text('Log Out'),
+          ],
+        ),
+        content: const Text('Are you sure you want to log out of your account?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.login,
+                (route) => false,
+              );
+            },
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -69,7 +104,7 @@ class AppDrawer extends StatelessWidget {
             accountEmail: const Text('sana@example.com'),
           ),
 
-          // Menu Navigation Destinations powered by Clean Architecture UseCase
+          // Menu Navigation Destinations
           Expanded(
             child: FutureBuilder<List<NavItem>>(
               future: getNavItems(),
@@ -80,42 +115,57 @@ class AppDrawer extends StatelessWidget {
 
                 final items = snapshot.data!;
 
-                return ListView.builder(
+                return ListView(
                   padding: EdgeInsets.zero,
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return ListTile(
-                      leading: Icon(_getIconForDestination(item.destination)),
-                      title: Text(item.title),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          item.badge,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onPrimaryContainer,
+                  children: [
+                    ...items.map((item) {
+                      return ListTile(
+                        leading: Icon(_getIconForDestination(item.destination)),
+                        title: Text(item.title),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
                           ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            item.badge,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onPrimaryContainer,
+                            ),
+                          ),
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (item.destination == NavDestination.dashboard) {
+                            Navigator.pushReplacementNamed(context, item.route);
+                          } else {
+                            Navigator.pushNamed(context, item.route);
+                          }
+                        },
+                      );
+                    }),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                      title: const Text(
+                        'Log Out',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       onTap: () {
                         Navigator.pop(context);
-                        if (item.destination == NavDestination.dashboard) {
-                          Navigator.pushReplacementNamed(context, item.route);
-                        } else {
-                          Navigator.pushNamed(context, item.route);
-                        }
+                        _showLogoutDialog(context);
                       },
-                    );
-                  },
+                    ),
+                  ],
                 );
               },
             ),
