@@ -13,6 +13,7 @@ import '../../presentation/getx/quotes_page.dart';
 import '../../presentation/inherited_widget/quotes_page.dart';
 import '../../presentation/isolate/isolate_in_flutter.dart';
 import '../../presentation/mixin/quotes_page_mixin.dart';
+import '../../presentation/post/posts_feed_screen.dart';
 import '../../presentation/profile/profile_page.dart';
 import '../../presentation/provider/quotes_page.dart';
 import '../../presentation/riverpod/quotes_page.dart';
@@ -40,6 +41,7 @@ class AppRoutes {
   static const String aboutUs = '/about_us';
   static const String feedback = '/feedback';
   static const String contactUs = '/contact_us';
+  static const String posts = '/posts';
 
   static Map<String, WidgetBuilder> getRoutes() {
     return {
@@ -65,6 +67,7 @@ class AppRoutes {
       aboutUs: (context) => const AboutUsScreen(),
       feedback: (context) => const FeedbackScreen(),
       contactUs: (context) => const ContactUsScreen(),
+      posts: (context) => const PostsFeedScreen(),
     };
   }
 }

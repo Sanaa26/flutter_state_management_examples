@@ -13,6 +13,8 @@ class AppDrawer extends StatelessWidget {
     switch (destination) {
       case NavDestination.dashboard:
         return Icons.dashboard_rounded;
+      case NavDestination.posts:
+        return Icons.dynamic_feed_rounded;
       case NavDestination.profile:
         return Icons.person_rounded;
       case NavDestination.settings:
