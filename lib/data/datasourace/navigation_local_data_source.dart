@@ -12,6 +12,12 @@ class NavigationLocalDataSource {
         badge: 'Home',
       ),
       NavItemModel(
+        destination: NavDestination.posts,
+        title: 'Facebook Feed',
+        route: AppRoutes.posts,
+        badge: 'Posts Feed',
+      ),
+      NavItemModel(
         destination: NavDestination.profile,
         title: 'Profile',
         route: AppRoutes.profile,

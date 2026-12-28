@@ -85,6 +85,14 @@ class DashboardScreen extends StatelessWidget {
         color: Colors.deepOrange,
         route: AppRoutes.isolateInFlutter,
       ),
+      _OptionItem(
+        title: 'Facebook Posts Feed',
+        subtitle: 'Create text & image posts with likes, comments & BLoC state',
+        badge: 'Social Feed',
+        icon: Icons.dynamic_feed_rounded,
+        color: const Color(0xFF1877F2),
+        route: AppRoutes.posts,
+      ),
     ];
 
     return Scaffold(
