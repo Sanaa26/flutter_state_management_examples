@@ -1,5 +1,6 @@
 enum NavDestination {
   dashboard,
+  posts,
   profile,
   settings,
   feedback,
